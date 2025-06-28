@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 Documentação
+    url: https://github.com/Tarlei/plataforma-seguranca/tree/main/docs
+    about: Consulte a documentação completa do projeto
+  - name: 🤝 Como Contribuir
+    url: https://github.com/Tarlei/plataforma-seguranca/blob/main/CONTRIBUTING.md
+    about: Saiba como contribuir para o projeto
+  - name: 🔒 Política de Segurança
+    url: https://github.com/Tarlei/plataforma-seguranca/blob/main/SECURITY.md
+    about: Reporte vulnerabilidades de segurança
+  - name: 📋 Changelog
+    url: https://github.com/Tarlei/plataforma-seguranca/blob/main/CHANGELOG.md
+    about: Veja as mudanças recentes no projeto 

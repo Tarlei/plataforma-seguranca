@@ -1,0 +1,195 @@
+# GitHub Projects configuration
+# This file defines the structure and automation for the project board
+
+name: "Plataforma de Segurança - Roadmap"
+description: "Roadmap e gerenciamento do projeto de segurança cibernética"
+
+# Views
+views:
+  - name: "📋 Backlog"
+    layout: BOARD
+    group_by_field: "Status"
+    sort_by_fields:
+      - field: "Priority"
+        direction: DESC
+      - field: "Created"
+        direction: DESC
+    filter: "Status:Backlog"
+
+  - name: "🚀 Em Desenvolvimento"
+    layout: BOARD
+    group_by_field: "Status"
+    sort_by_fields:
+      - field: "Priority"
+        direction: DESC
+      - field: "Updated"
+        direction: DESC
+    filter: "Status:In Progress OR Status:Review"
+
+  - name: "✅ Concluído"
+    layout: BOARD
+    group_by_field: "Status"
+    sort_by_fields:
+      - field: "Completed"
+        direction: DESC
+    filter: "Status:Done"
+
+  - name: "📊 Roadmap"
+    layout: ROADMAP
+    group_by_field: "Milestone"
+    sort_by_fields:
+      - field: "Due Date"
+        direction: ASC
+
+# Fields
+fields:
+  - name: "Status"
+    type: SINGLE_SELECT
+    options:
+      - name: "Backlog"
+        color: "GRAY"
+      - name: "In Progress"
+        color: "BLUE"
+      - name: "Review"
+        color: "YELLOW"
+      - name: "Done"
+        color: "GREEN"
+
+  - name: "Priority"
+    type: SINGLE_SELECT
+    options:
+      - name: "Critical"
+        color: "RED"
+      - name: "High"
+        color: "ORANGE"
+      - name: "Medium"
+        color: "YELLOW"
+      - name: "Low"
+        color: "GREEN"
+
+  - name: "Type"
+    type: SINGLE_SELECT
+    options:
+      - name: "Feature"
+        color: "BLUE"
+      - name: "Bug"
+        color: "RED"
+      - name: "Documentation"
+        color: "GREEN"
+      - name: "Security"
+        color: "PURPLE"
+      - name: "Performance"
+        color: "ORANGE"
+
+  - name: "Module"
+    type: SINGLE_SELECT
+    options:
+      - name: "Backend"
+        color: "BLUE"
+      - name: "Frontend"
+        color: "GREEN"
+      - name: "Mobile"
+        color: "PURPLE"
+      - name: "Desktop"
+        color: "ORANGE"
+      - name: "ML"
+        color: "RED"
+      - name: "Blockchain"
+        color: "YELLOW"
+      - name: "DevOps"
+        color: "GRAY"
+
+  - name: "Story Points"
+    type: NUMBER
+    number_format: "WHOLE_NUMBER"
+
+  - name: "Due Date"
+    type: DATE
+
+  - name: "Assignee"
+    type: TEXT
+
+  - name: "Labels"
+    type: TEXT
+
+# Workflows
+workflows:
+  - name: "Default"
+    rules:
+      - field: "Status"
+        condition: "equals"
+        value: "Backlog"
+        actions:
+          - action: "set_field_value"
+            field: "Priority"
+            value: "Medium"
+      - field: "Status"
+        condition: "equals"
+        value: "In Progress"
+        actions:
+          - action: "set_field_value"
+            field: "Updated"
+            value: "now"
+      - field: "Status"
+        condition: "equals"
+        value: "Done"
+        actions:
+          - action: "set_field_value"
+            field: "Completed"
+            value: "now"
+
+# Automation
+automation:
+  - name: "Auto-assign based on module"
+    trigger:
+      type: "field_change"
+      field: "Module"
+    actions:
+      - action: "set_field_value"
+        field: "Assignee"
+        value: "auto_assign"
+
+  - name: "Update priority for security issues"
+    trigger:
+      type: "field_change"
+      field: "Type"
+      condition: "equals"
+      value: "Security"
+    actions:
+      - action: "set_field_value"
+        field: "Priority"
+        value: "High"
+
+# Templates
+templates:
+  - name: "Feature Request"
+    description: "Template for new feature requests"
+    fields:
+      Status: "Backlog"
+      Type: "Feature"
+      Priority: "Medium"
+      Story Points: "5"
+
+  - name: "Bug Report"
+    description: "Template for bug reports"
+    fields:
+      Status: "Backlog"
+      Type: "Bug"
+      Priority: "High"
+      Story Points: "3"
+
+  - name: "Security Issue"
+    description: "Template for security-related issues"
+    fields:
+      Status: "Backlog"
+      Type: "Security"
+      Priority: "Critical"
+      Story Points: "8"
+
+  - name: "Documentation Task"
+    description: "Template for documentation updates"
+    fields:
+      Status: "Backlog"
+      Type: "Documentation"
+      Priority: "Medium"
+      Story Points: "2" 
