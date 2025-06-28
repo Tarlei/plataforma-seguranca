@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-platform-config
+  namespace: security-platform
+data:
+  # Configurações da aplicação
+  FLASK_ENV: "production"
+  FLASK_DEBUG: "false"
+  
+  # Configurações de logging
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  
+  # Configurações de monitoramento
+  PROMETHEUS_PORT: "8000"
+  METRICS_ENABLED: "true"
+  
+  # Configurações de feature flags
+  FEATURE_FLAGS_FILE: "/app/feature_flags.json"
+  
+  # Configurações de rate limiting
+  RATE_LIMIT_REQUESTS: "100"
+  RATE_LIMIT_WINDOW: "60"
+  
+  # Configurações de CORS
+  CORS_ORIGINS: "https://security-platform.com,https://app.security-platform.com"
+  
+  # Configurações de blockchain
+  BLOCKCHAIN_DIFFICULTY: "4"
+  BLOCKCHAIN_REWARD: "100"
+  
+  # Configurações de ML
+  ML_MODEL_PATH: "/app/models"
+  ML_CACHE_SIZE: "1000"
+  
+  # Configurações de cache
+  CACHE_TTL: "3600"
+  CACHE_MAX_SIZE: "10000"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-platform-config-staging
+  namespace: security-platform-staging
+data:
+  # Configurações da aplicação
+  FLASK_ENV: "staging"
+  FLASK_DEBUG: "true"
+  
+  # Configurações de logging
+  LOG_LEVEL: "DEBUG"
+  LOG_FORMAT: "json"
+  
+  # Configurações de monitoramento
+  PROMETHEUS_PORT: "8000"
+  METRICS_ENABLED: "true"
+  
+  # Configurações de feature flags
+  FEATURE_FLAGS_FILE: "/app/feature_flags.json"
+  
+  # Configurações de rate limiting
+  RATE_LIMIT_REQUESTS: "200"
+  RATE_LIMIT_WINDOW: "60"
+  
+  # Configurações de CORS
+  CORS_ORIGINS: "https://staging.security-platform.com,http://localhost:3000"
+  
+  # Configurações de blockchain
+  BLOCKCHAIN_DIFFICULTY: "2"
+  BLOCKCHAIN_REWARD: "50"
+  
+  # Configurações de ML
+  ML_MODEL_PATH: "/app/models"
+  ML_CACHE_SIZE: "500"
+  
+  # Configurações de cache
+  CACHE_TTL: "1800"
+  CACHE_MAX_SIZE: "5000" 

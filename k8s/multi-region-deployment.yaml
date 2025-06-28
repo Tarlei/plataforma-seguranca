@@ -1,0 +1,192 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-platform-api-us-east
+  namespace: security-platform
+  labels:
+    app: security-platform-api
+    region: us-east
+    version: v1.0.0
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: security-platform-api
+      region: us-east
+  template:
+    metadata:
+      labels:
+        app: security-platform-api
+        region: us-east
+        version: v1.0.0
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                - us-east-1a
+                - us-east-1b
+                - us-east-1c
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - security-platform-api
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: security-platform-api
+        image: security-platform-api:latest
+        env:
+        - name: REGION
+          value: "us-east-1"
+        - name: DATABASE_URL
+          value: "postgresql://security-platform-db-us-east:5432/security_platform"
+        - name: REDIS_URL
+          value: "redis://security-platform-redis-us-east:6379"
+        ports:
+        - containerPort: 5000
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-platform-api-us-west
+  namespace: security-platform
+  labels:
+    app: security-platform-api
+    region: us-west
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: security-platform-api
+      region: us-west
+  template:
+    metadata:
+      labels:
+        app: security-platform-api
+        region: us-west
+        version: v1.0.0
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                - us-west-1a
+                - us-west-1b
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - security-platform-api
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: security-platform-api
+        image: security-platform-api:latest
+        env:
+        - name: REGION
+          value: "us-west-1"
+        - name: DATABASE_URL
+          value: "postgresql://security-platform-db-us-west:5432/security_platform"
+        - name: REDIS_URL
+          value: "redis://security-platform-redis-us-west:6379"
+        ports:
+        - containerPort: 5000
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-platform-api-eu-west
+  namespace: security-platform
+  labels:
+    app: security-platform-api
+    region: eu-west
+    version: v1.0.0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: security-platform-api
+      region: eu-west
+  template:
+    metadata:
+      labels:
+        app: security-platform-api
+        region: eu-west
+        version: v1.0.0
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                - eu-west-1a
+                - eu-west-1b
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - security-platform-api
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: security-platform-api
+        image: security-platform-api:latest
+        env:
+        - name: REGION
+          value: "eu-west-1"
+        - name: DATABASE_URL
+          value: "postgresql://security-platform-db-eu-west:5432/security_platform"
+        - name: REDIS_URL
+          value: "redis://security-platform-redis-eu-west:6379"
+        ports:
+        - containerPort: 5000
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m" 

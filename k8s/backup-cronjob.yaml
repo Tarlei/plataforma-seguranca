@@ -1,0 +1,91 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: security-platform-backup
+  namespace: security-platform
+spec:
+  schedule: "0 2 * * *"  # Executar diariamente às 2h da manhã
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: backup-service-account
+          containers:
+          - name: backup
+            image: security-platform-backup:latest
+            env:
+            - name: BACKUP_SOURCE
+              value: "postgresql://security-platform-db:5432/security_platform"
+            - name: BACKUP_DESTINATION
+              value: "s3://security-platform-backups"
+            - name: BACKUP_RETENTION_DAYS
+              value: "30"
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: aws-access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: aws-secret-access-key
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            resources:
+              requests:
+                memory: "256Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "200m"
+          restartPolicy: OnFailure
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: security-platform-backup-staging
+  namespace: security-platform-staging
+spec:
+  schedule: "0 3 * * *"  # Executar diariamente às 3h da manhã
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: backup-service-account-staging
+          containers:
+          - name: backup
+            image: security-platform-backup:latest
+            env:
+            - name: BACKUP_SOURCE
+              value: "postgresql://security-platform-db-staging:5432/security_platform"
+            - name: BACKUP_DESTINATION
+              value: "s3://security-platform-backups-staging"
+            - name: BACKUP_RETENTION_DAYS
+              value: "7"
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets-staging
+                  key: aws-access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets-staging
+                  key: aws-secret-access-key
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "50m"
+              limits:
+                memory: "256Mi"
+                cpu: "100m"
+          restartPolicy: OnFailure 

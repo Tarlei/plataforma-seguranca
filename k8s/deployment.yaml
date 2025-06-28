@@ -1,0 +1,371 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-platform-api
+  namespace: security-platform
+  labels:
+    app: security-platform-api
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: security-platform-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: security-platform-api
+        version: v1.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: security-platform-api
+        image: security-platform-api:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000
+          name: http
+        - containerPort: 8000
+          name: metrics
+        env:
+        - name: FLASK_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: FLASK_ENV
+        - name: FLASK_DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: FLASK_DEBUG
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: LOG_LEVEL
+        - name: LOG_FORMAT
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: LOG_FORMAT
+        - name: PROMETHEUS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: PROMETHEUS_PORT
+        - name: METRICS_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: METRICS_ENABLED
+        - name: FEATURE_FLAGS_FILE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: FEATURE_FLAGS_FILE
+        - name: RATE_LIMIT_REQUESTS
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: RATE_LIMIT_REQUESTS
+        - name: RATE_LIMIT_WINDOW
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: RATE_LIMIT_WINDOW
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: CORS_ORIGINS
+        - name: BLOCKCHAIN_DIFFICULTY
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: BLOCKCHAIN_DIFFICULTY
+        - name: BLOCKCHAIN_REWARD
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: BLOCKCHAIN_REWARD
+        - name: ML_MODEL_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: ML_MODEL_PATH
+        - name: ML_CACHE_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: ML_CACHE_SIZE
+        - name: CACHE_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: CACHE_TTL
+        - name: CACHE_MAX_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config
+              key: CACHE_MAX_SIZE
+        # Secrets
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets
+              key: JWT_SECRET_KEY
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets
+              key: REDIS_URL
+        - name: ML_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets
+              key: ML_API_KEY
+        - name: SECURITY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets
+              key: SECURITY_API_KEY
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: models-volume
+          mountPath: /app/models
+        - name: logs-volume
+          mountPath: /app/logs
+        - name: feature-flags-volume
+          mountPath: /app/feature_flags.json
+          subPath: feature_flags.json
+      volumes:
+      - name: models-volume
+        persistentVolumeClaim:
+          claimName: models-pvc
+      - name: logs-volume
+        persistentVolumeClaim:
+          claimName: logs-pvc
+      - name: feature-flags-volume
+        configMap:
+          name: feature-flags-config
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-platform-api-staging
+  namespace: security-platform-staging
+  labels:
+    app: security-platform-api-staging
+    version: v1.0.0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: security-platform-api-staging
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: security-platform-api-staging
+        version: v1.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: security-platform-api
+        image: security-platform-api:staging
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000
+          name: http
+        - containerPort: 8000
+          name: metrics
+        env:
+        - name: FLASK_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: FLASK_ENV
+        - name: FLASK_DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: FLASK_DEBUG
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: LOG_LEVEL
+        - name: LOG_FORMAT
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: LOG_FORMAT
+        - name: PROMETHEUS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: PROMETHEUS_PORT
+        - name: METRICS_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: METRICS_ENABLED
+        - name: FEATURE_FLAGS_FILE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: FEATURE_FLAGS_FILE
+        - name: RATE_LIMIT_REQUESTS
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: RATE_LIMIT_REQUESTS
+        - name: RATE_LIMIT_WINDOW
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: RATE_LIMIT_WINDOW
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: CORS_ORIGINS
+        - name: BLOCKCHAIN_DIFFICULTY
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: BLOCKCHAIN_DIFFICULTY
+        - name: BLOCKCHAIN_REWARD
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: BLOCKCHAIN_REWARD
+        - name: ML_MODEL_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: ML_MODEL_PATH
+        - name: ML_CACHE_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: ML_CACHE_SIZE
+        - name: CACHE_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: CACHE_TTL
+        - name: CACHE_MAX_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: security-platform-config-staging
+              key: CACHE_MAX_SIZE
+        # Secrets
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets-staging
+              key: JWT_SECRET_KEY
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets-staging
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets-staging
+              key: REDIS_URL
+        - name: ML_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets-staging
+              key: ML_API_KEY
+        - name: SECURITY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: security-platform-secrets-staging
+              key: SECURITY_API_KEY
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: models-volume
+          mountPath: /app/models
+        - name: logs-volume
+          mountPath: /app/logs
+        - name: feature-flags-volume
+          mountPath: /app/feature_flags.json
+          subPath: feature_flags.json
+      volumes:
+      - name: models-volume
+        persistentVolumeClaim:
+          claimName: models-pvc-staging
+      - name: logs-volume
+        persistentVolumeClaim:
+          claimName: logs-pvc-staging
+      - name: feature-flags-volume
+        configMap:
+          name: feature-flags-config-staging 

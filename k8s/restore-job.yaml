@@ -1,0 +1,85 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: security-platform-restore
+  namespace: security-platform
+spec:
+  template:
+    spec:
+      serviceAccountName: backup-service-account
+      containers:
+      - name: restore
+        image: security-platform-backup:latest
+        command: ["/app/restore.sh"]
+        args:
+        - "--source"
+        - "s3://security-platform-backups/backup-2024-01-15.sql"
+        - "--destination"
+        - "postgresql://security-platform-db:5432/security_platform"
+        - "--dry-run"
+        - "false"
+        env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: backup-secrets
+              key: aws-access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: backup-secrets
+              key: aws-secret-access-key
+        - name: AWS_DEFAULT_REGION
+          value: "us-east-1"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "200m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      restartPolicy: Never
+  backoffLimit: 3
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: security-platform-restore-staging
+  namespace: security-platform-staging
+spec:
+  template:
+    spec:
+      serviceAccountName: backup-service-account-staging
+      containers:
+      - name: restore
+        image: security-platform-backup:latest
+        command: ["/app/restore.sh"]
+        args:
+        - "--source"
+        - "s3://security-platform-backups-staging/backup-2024-01-15.sql"
+        - "--destination"
+        - "postgresql://security-platform-db-staging:5432/security_platform"
+        - "--dry-run"
+        - "false"
+        env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: backup-secrets-staging
+              key: aws-access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: backup-secrets-staging
+              key: aws-secret-access-key
+        - name: AWS_DEFAULT_REGION
+          value: "us-east-1"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+      restartPolicy: Never
+  backoffLimit: 3 
