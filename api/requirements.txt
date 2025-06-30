@@ -21,7 +21,7 @@ marshmallow==3.20.1
 flask-cors==4.0.0
 
 # Authentication & Security
-PyJWT==2.8.0
+PyJWT==2.10.1
 Werkzeug==3.0.1
 flask-limiter==3.5.0
 python-dotenv==1.0.0
