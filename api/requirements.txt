@@ -52,7 +52,7 @@ flask-prometheus-metrics==1.2.0
 
 # Production
 waitress==3.0.0
-gunicorn==21.2.0
+gunicorn==23.0.0
 
 # Development
 black==23.11.0
