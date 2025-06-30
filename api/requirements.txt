@@ -11,7 +11,7 @@ imbalanced-learn==0.11.0 # Para SMOTE
 # torch
 
 # Vulnerability Scanner
-requests==2.31.0
+requests==2.32.4
 beautifulsoup4==4.12.2
 lxml==4.9.3
 
